@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_rental_root" name="Rently" sequence="30"
+              web_icon="fleet,static/description/icon.png"
+              groups="group_rental_agent"/>
+    <menuitem id="menu_rental_reservations" name="Reservations"
+              parent="menu_rental_root" action="rental_reservation_action" sequence="10"/>
+</odoo>
