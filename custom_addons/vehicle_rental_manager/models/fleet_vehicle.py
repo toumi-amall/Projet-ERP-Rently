@@ -19,7 +19,7 @@ class FleetVehicle(models.Model):
         'rental.reservation', 'vehicle_id', string='Reservations',
     )
     reservation_count = fields.Integer(
-        string='Reservations', compute='_compute_reservation_count',
+        string='Reservation count', compute='_compute_reservation_count',
     )
 
     def _compute_reservation_count(self):

@@ -1,3 +1,4 @@
 # -*- coding: utf-8 -*-
 from . import fleet_vehicle
 from . import rental_reservation
+from . import rental_inspection
