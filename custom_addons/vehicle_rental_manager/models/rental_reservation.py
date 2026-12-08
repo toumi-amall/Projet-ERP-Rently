@@ -80,6 +80,11 @@ class RentalReservation(models.Model):
     )
     notes = fields.Text(string='Notes')
 
+    inspection_ids = fields.One2many(
+        'rental.inspection', 'reservation_id', string='Inspections',
+    )
+    inspection_count = fields.Integer(compute='_compute_inspection_count')
+
     # ------------------------------------------------------------------
     # Computes
     # ------------------------------------------------------------------
@@ -98,6 +103,11 @@ class RentalReservation(models.Model):
         # Seasonal / duration coefficients (rental.pricing.rule) come later.
         for rec in self:
             rec.total_amount = rec.duration_days * rec.daily_rate
+
+    @api.depends('inspection_ids')
+    def _compute_inspection_count(self):
+        for rec in self:
+            rec.inspection_count = len(rec.inspection_ids)
 
     # ------------------------------------------------------------------
     # Constraints
@@ -150,22 +160,68 @@ class RentalReservation(models.Model):
             rec.state = 'confirmed'  # overlap constraint runs here
         # TODO (n8n step): call the webhook to generate the contract.
 
+    def _open_inspection(self, inspection_type):
+        """Open (creating it if needed) the entry or exit inspection."""
+        self.ensure_one()
+        inspection = self.inspection_ids.filtered(
+            lambda i: i.inspection_type == inspection_type)[:1]
+        if not inspection:
+            inspection = self.env['rental.inspection'].create({
+                'reservation_id': self.id,
+                'inspection_type': inspection_type,
+                'odometer': int(self.vehicle_id.odometer or 0),
+            })
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Inspection'),
+            'res_model': 'rental.inspection',
+            'res_id': inspection.id,
+            'view_mode': 'form',
+            'target': 'current',
+        }
+
     def action_start(self):
-        for rec in self:
-            if rec.state != 'confirmed':
-                raise UserError(_('Only confirmed reservations can start.'))
-            rec.state = 'ongoing'
-        # TODO: create the entry inspection.
+        """Hand over the vehicle: opens the entry inspection.
+        The reservation becomes 'In progress' when that inspection is validated."""
+        self.ensure_one()
+        if self.state != 'confirmed':
+            raise UserError(_('Only confirmed reservations can start.'))
+        return self._open_inspection('entry')
 
     def action_return(self):
+        """Register the return: opens the exit inspection.
+        The reservation becomes 'Returned' when that inspection is validated."""
+        self.ensure_one()
+        if self.state != 'ongoing':
+            raise UserError(_('Only ongoing rentals can be returned.'))
+        return self._open_inspection('exit')
+
+    def _mark_ongoing(self):
+        for rec in self:
+            if rec.state != 'confirmed':
+                raise UserError(_('The reservation must be confirmed before handover.'))
+            rec.state = 'ongoing'
+
+    def _mark_returned(self):
         for rec in self:
             if rec.state != 'ongoing':
-                raise UserError(_('Only ongoing rentals can be returned.'))
+                raise UserError(_('The rental must be in progress to be returned.'))
             rec.write({
                 'state': 'returned',
                 'actual_return_datetime': fields.Datetime.now(),
             })
-        # TODO: replace by the return wizard (exit inspection + invoice).
+        # TODO: return wizard -> generate the invoice.
+
+    def action_view_inspections(self):
+        self.ensure_one()
+        return {
+            'type': 'ir.actions.act_window',
+            'name': _('Inspections'),
+            'res_model': 'rental.inspection',
+            'view_mode': 'list,form',
+            'domain': [('reservation_id', '=', self.id)],
+            'context': {'default_reservation_id': self.id},
+        }
 
     def action_close(self):
         for rec in self:

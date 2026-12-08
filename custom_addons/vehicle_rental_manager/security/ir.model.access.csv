@@ -1,3 +1,7 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_rental_reservation_agent,rental.reservation agent,model_rental_reservation,group_rental_agent,1,1,1,0
 access_rental_reservation_manager,rental.reservation manager,model_rental_reservation,group_rental_manager,1,1,1,1
+access_rental_inspection_agent,rental.inspection agent,model_rental_inspection,group_rental_agent,1,1,1,0
+access_rental_inspection_manager,rental.inspection manager,model_rental_inspection,group_rental_manager,1,1,1,1
+access_rental_inspection_damage_agent,rental.inspection.damage agent,model_rental_inspection_damage,group_rental_agent,1,1,1,1
+access_rental_inspection_damage_manager,rental.inspection.damage manager,model_rental_inspection_damage,group_rental_manager,1,1,1,1

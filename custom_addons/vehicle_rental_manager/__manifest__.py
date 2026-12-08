@@ -13,6 +13,7 @@
         'data/sequence.xml',
         'views/fleet_vehicle_views.xml',
         'views/rental_reservation_views.xml',
+        'views/rental_inspection_views.xml',
         'views/menus.xml',
     ],
     'application': True,

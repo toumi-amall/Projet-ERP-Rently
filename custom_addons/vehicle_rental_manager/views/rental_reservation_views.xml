@@ -41,6 +41,13 @@
                            statusbar_visible="draft,confirmed,ongoing,returned,closed"/>
                 </header>
                 <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_inspections" type="object"
+                                class="oe_stat_button" icon="fa-check-square-o"
+                                invisible="inspection_count == 0">
+                            <field name="inspection_count" widget="statinfo" string="Inspections"/>
+                        </button>
+                    </div>
                     <div class="oe_title">
                         <h1><field name="name"/></h1>
                     </div>

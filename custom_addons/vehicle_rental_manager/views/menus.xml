@@ -5,4 +5,6 @@
               groups="group_rental_agent"/>
     <menuitem id="menu_rental_reservations" name="Reservations"
               parent="menu_rental_root" action="rental_reservation_action" sequence="10"/>
+    <menuitem id="menu_rental_inspections" name="Inspections"
+              parent="menu_rental_root" action="rental_inspection_action" sequence="20"/>
 </odoo>
