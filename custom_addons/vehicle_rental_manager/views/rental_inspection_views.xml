@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rental_inspection_view_list" model="ir.ui.view">
+        <field name="name">rental.inspection.list</field>
+        <field name="model">rental.inspection</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'done'">
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="partner_id"/>
+                <field name="inspection_type"/>
+                <field name="inspection_date"/>
+                <field name="odometer"/>
+                <field name="fuel_level"/>
+                <field name="total_damage_cost" sum="Total"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="rental_inspection_view_form" model="ir.ui.view">
+        <field name="name">rental.inspection.form</field>
+        <field name="model">rental.inspection</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_validate" type="object" string="Validate and sign"
+                            class="btn-primary" invisible="state == 'done'"/>
+                    <button name="action_reset_draft" type="object" string="Back to draft"
+                            invisible="state != 'done'" groups="vehicle_rental_manager.group_rental_manager"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="General">
+                            <field name="reservation_id" readonly="state == 'done'"/>
+                            <field name="inspection_type" readonly="state == 'done'"/>
+                            <field name="vehicle_id"/>
+                            <field name="partner_id"/>
+                            <field name="inspection_date" readonly="state == 'done'"/>
+                            <field name="agent_id" readonly="state == 'done'"/>
+                        </group>
+                        <group string="Vehicle state">
+                            <field name="odometer" readonly="state == 'done'"/>
+                            <field name="fuel_level" readonly="state == 'done'"/>
+                            <field name="total_damage_cost"/>
+                        </group>
+                    </group>
+                    <group string="Comparison with handover" invisible="inspection_type != 'exit'">
+                        <group>
+                            <field name="entry_odometer"/>
+                            <field name="km_driven"/>
+                        </group>
+                        <group>
+                            <field name="entry_fuel_level"/>
+                            <field name="new_damage_cost"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Damages" name="damages">
+                            <field name="damage_ids" readonly="state == 'done'">
+                                <list editable="bottom">
+                                    <field name="zone"/>
+                                    <field name="severity"/>
+                                    <field name="description"/>
+                                    <field name="photo" widget="image" options="{'size': [0, 60]}"/>
+                                    <field name="estimated_cost" sum="Total"/>
+                                    <field name="is_new" optional="show"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Remarks" name="remarks">
+                            <field name="notes" readonly="state == 'done'"
+                                   placeholder="Remarks about the vehicle condition..."/>
+                        </page>
+                        <page string="Signature" name="signature">
+                            <group>
+                                <field name="customer_signature" widget="signature"
+                                       readonly="state == 'done'"/>
+                                <field name="signed_on"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="rental_inspection_view_search" model="ir.ui.view">
+        <field name="name">rental.inspection.search</field>
+        <field name="model">rental.inspection</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="partner_id"/>
+                <filter name="entry" string="Handover" domain="[('inspection_type', '=', 'entry')]"/>
+                <filter name="exit" string="Return" domain="[('inspection_type', '=', 'exit')]"/>
+                <separator/>
+                <filter name="draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="rental_inspection_action" model="ir.actions.act_window">
+        <field name="name">Inspections</field>
+        <field name="res_model">rental.inspection</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
