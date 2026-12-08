@@ -1,13 +1,13 @@
-
 services:
   db:
     image: postgres:16
     environment:
       - POSTGRES_DB=postgres
-      - POSTGRES_USER=odoo
-      - POSTGRES_PASSWORD=odoo
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
     volumes:
       - odoo19-db-data:/var/lib/postgresql/data
+    restart: unless-stopped
 
   odoo:
     image: odoo:19.0
@@ -15,21 +15,33 @@ services:
       - db
     ports:
       - "8069:8069"
+    environment:
+      - HOST=db
+      - USER=${POSTGRES_USER}
+      - PASSWORD=${POSTGRES_PASSWORD}
+      - N8N_WEBHOOK_URL=http://n8n:5678/webhook/rental-contract
+      - N8N_WEBHOOK_TOKEN=${N8N_WEBHOOK_TOKEN}
     volumes:
       - ./config:/etc/odoo
       - ./custom_addons:/mnt/extra-addons
       - odoo19-web-data:/var/lib/odoo
-    command: --dev=all
+    command: --dev=all   # à retirer pour la démo finale
+    restart: unless-stopped
 
   n8n:
     image: n8nio/n8n
     ports:
       - "5678:5678"
-    volumes:
-      - n8n-data:/home/node/.n8n
     environment:
       - N8N_PORT=5678
       - N8N_SECURE_COOKIE=false
+      - GENERIC_TIMEZONE=Africa/Tunis
+      - ODOO_URL=http://odoo:8069
+      - N8N_WEBHOOK_TOKEN=${N8N_WEBHOOK_TOKEN}
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+    volumes:
+      - n8n-data:/home/node/.n8n
+    restart: unless-stopped
 
 volumes:
   odoo19-db-data:
