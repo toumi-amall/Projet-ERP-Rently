@@ -86,7 +86,14 @@ class RentalInspection(models.Model):
     )
     entry_odometer = fields.Integer(compute='_compute_comparison')
     entry_fuel_level = fields.Selection(
-        related='entry_inspection_id.fuel_level', string='Fuel at handover',
+        [
+            ('empty', 'Empty'),
+            ('quarter', '1/4'),
+            ('half', '1/2'),
+            ('three_quarters', '3/4'),
+            ('full', 'Full'),
+        ],
+        string='Fuel at handover', compute='_compute_comparison',
     )
     km_driven = fields.Integer(string='Distance driven (km)', compute='_compute_comparison')
     new_damage_cost = fields.Float(
@@ -108,6 +115,7 @@ class RentalInspection(models.Model):
 
     @api.depends('inspection_type', 'odometer', 'reservation_id.inspection_ids',
                  'reservation_id.inspection_ids.odometer',
+                 'reservation_id.inspection_ids.fuel_level',
                  'damage_ids.is_new', 'damage_ids.estimated_cost')
     def _compute_comparison(self):
         for rec in self:
@@ -117,6 +125,7 @@ class RentalInspection(models.Model):
                     lambda i: i.inspection_type == 'entry')[:1]
             rec.entry_inspection_id = entry
             rec.entry_odometer = entry.odometer if entry else 0
+            rec.entry_fuel_level = entry.fuel_level if entry else False
             rec.km_driven = (rec.odometer - entry.odometer) if entry else 0
             rec.new_damage_cost = sum(
                 rec.damage_ids.filtered('is_new').mapped('estimated_cost'))

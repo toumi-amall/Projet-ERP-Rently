@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Portal customers: read-only access to their own reservations / inspections -->
+    <record id="access_rental_reservation_portal" model="ir.model.access">
+        <field name="name">rental.reservation portal</field>
+        <field name="model_id" ref="model_rental_reservation"/>
+        <field name="group_id" ref="base.group_portal"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="access_rental_inspection_portal" model="ir.model.access">
+        <field name="name">rental.inspection portal</field>
+        <field name="model_id" ref="model_rental_inspection"/>
+        <field name="group_id" ref="base.group_portal"/>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+
+    <record id="rental_reservation_portal_rule" model="ir.rule">
+        <field name="name">Rental reservation: portal user sees own</field>
+        <field name="model_id" ref="model_rental_reservation"/>
+        <field name="domain_force">[('partner_id', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+
+    <record id="rental_inspection_portal_rule" model="ir.rule">
+        <field name="name">Rental inspection: portal user sees own</field>
+        <field name="model_id" ref="model_rental_inspection"/>
+        <field name="domain_force">[('partner_id', '=', user.partner_id.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_portal'))]"/>
+    </record>
+</odoo>

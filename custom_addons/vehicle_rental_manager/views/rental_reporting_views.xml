@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rental_reservation_view_graph" model="ir.ui.view">
+        <field name="name">rental.reservation.graph</field>
+        <field name="model">rental.reservation</field>
+        <field name="arch" type="xml">
+            <graph string="Reservations" type="bar">
+                <field name="start_datetime" interval="month"/>
+                <field name="total_amount" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="rental_reservation_view_pivot" model="ir.ui.view">
+        <field name="name">rental.reservation.pivot</field>
+        <field name="model">rental.reservation</field>
+        <field name="arch" type="xml">
+            <pivot string="Reservations analysis">
+                <field name="vehicle_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="total_amount" type="measure"/>
+                <field name="duration_days" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="rental_reservation_view_search_reporting" model="ir.ui.view">
+        <field name="name">rental.reservation.search.reporting</field>
+        <field name="model">rental.reservation</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="vehicle_id"/>
+                <filter name="late" string="Late returns"
+                        domain="[('state', '=', 'ongoing'), ('end_datetime', '&lt;', datetime.datetime.now())]"/>
+                <filter name="active_rentals" string="Active (confirmed / in progress)"
+                        domain="[('state', 'in', ('confirmed', 'ongoing'))]"/>
+                <filter name="completed" string="Completed"
+                        domain="[('state', 'in', ('returned', 'closed'))]"/>
+                <separator/>
+                <group>
+                    <filter name="group_vehicle" string="Vehicle" context="{'group_by': 'vehicle_id'}"/>
+                    <filter name="group_customer" string="Customer" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                    <filter name="group_month" string="Start month" context="{'group_by': 'start_datetime:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="rental_reservation_analysis_action" model="ir.actions.act_window">
+        <field name="name">Reservations analysis</field>
+        <field name="res_model">rental.reservation</field>
+        <field name="view_mode">graph,pivot,list</field>
+        <field name="search_view_id" ref="rental_reservation_view_search_reporting"/>
+    </record>
+
+    <record id="rental_reservation_late_action" model="ir.actions.act_window">
+        <field name="name">Late returns</field>
+        <field name="res_model">rental.reservation</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="rental_reservation_view_search_reporting"/>
+        <field name="context">{'search_default_late': 1}</field>
+    </record>
+
+    <menuitem id="menu_rental_reporting" name="Reporting" parent="menu_rental_root"
+              sequence="90" groups="group_rental_manager"/>
+    <menuitem id="menu_rental_analysis" name="Analysis" parent="menu_rental_reporting"
+              action="rental_reservation_analysis_action" sequence="10"/>
+    <menuitem id="menu_rental_late" name="Late returns" parent="menu_rental_reporting"
+              action="rental_reservation_late_action" sequence="20"/>
+</odoo>

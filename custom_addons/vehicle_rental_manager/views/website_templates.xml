@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="menu_rently_vehicles" model="website.menu">
+        <field name="name">Vehicles</field>
+        <field name="url">/vehicles</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" type="int">20</field>
+    </record>
+
+    <!-- Catalog -->
+    <template id="vehicle_catalog" name="Vehicle catalog">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <div class="container py-4">
+                    <h1 class="mb-4">Our vehicles</h1>
+                    <form action="/vehicles" method="get" class="row g-2 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label" for="start">From</label>
+                            <input type="date" id="start" name="start" class="form-control" t-att-value="start"/>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label" for="end">To</label>
+                            <input type="date" id="end" name="end" class="form-control" t-att-value="end"/>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100">Check availability</button>
+                        </div>
+                    </form>
+                    <div t-if="error" class="alert alert-warning" t-out="error"/>
+                    <div t-if="not vehicles" class="alert alert-info">
+                        No vehicle available<t t-if="dates_selected"> for these dates</t>.
+                    </div>
+                    <div class="row g-4">
+                        <t t-foreach="vehicles" t-as="v">
+                            <div class="col-md-6 col-lg-4">
+                                <div class="card h-100 shadow-sm">
+                                    <div class="card-body d-flex flex-column">
+                                        <div class="text-center display-3 text-primary mb-3"><i class="fa fa-car"/></div>
+                                        <h5 class="card-title" t-out="v.display_name"/>
+                                        <p class="h5 mt-auto">
+                                            <span t-out="v.daily_rate"
+                                                  t-options="{'widget': 'monetary', 'display_currency': v.company_id.currency_id}"/> / day
+                                        </p>
+                                        <a t-attf-href="/vehicles/#{v.id}?start=#{start or ''}&amp;end=#{end or ''}"
+                                           class="btn btn-outline-primary">View and book</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Detail + booking form -->
+    <template id="vehicle_detail" name="Vehicle detail">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <div class="container py-4">
+                    <a href="/vehicles" class="d-inline-block mb-3"><i class="fa fa-arrow-left"/> All vehicles</a>
+                    <div class="row g-4">
+                        <div class="col-lg-5">
+                            <div class="text-center display-1 text-primary py-5 bg-light rounded"><i class="fa fa-car"/></div>
+                        </div>
+                        <div class="col-lg-7">
+                            <h1 t-out="vehicle.display_name"/>
+                            <p class="h4">
+                                <span t-out="vehicle.daily_rate"
+                                      t-options="{'widget': 'monetary', 'display_currency': vehicle.company_id.currency_id}"/> / day
+                            </p>
+                            <div t-if="error" class="alert alert-danger" t-out="error"/>
+                            <div t-if="available is True" class="alert alert-success">
+                                Available for these dates.
+                                <t t-if="estimate">
+                                    Estimated price: <strong>
+                                    <span t-out="estimate['amount']"
+                                          t-options="{'widget': 'monetary', 'display_currency': vehicle.company_id.currency_id}"/></strong>
+                                    for <t t-out="estimate['days']"/> day(s).
+                                </t>
+                            </div>
+                            <div t-if="available is False" class="alert alert-danger">Not available for these dates.</div>
+
+                            <form action="/rently/book" method="post" class="mt-3">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <input type="hidden" name="vehicle_id" t-att-value="vehicle.id"/>
+                                <div class="row g-2">
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="b_start">From</label>
+                                        <input type="date" id="b_start" name="start" class="form-control" required="required" t-att-value="start"/>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="b_end">To</label>
+                                        <input type="date" id="b_end" name="end" class="form-control" required="required" t-att-value="end"/>
+                                    </div>
+                                </div>
+                                <t t-if="logged_partner">
+                                    <p class="mt-3">Booking as <strong t-out="logged_partner.name"/>.</p>
+                                </t>
+                                <t t-else="">
+                                    <div class="row g-2 mt-1">
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="b_name">Full name</label>
+                                            <input type="text" id="b_name" name="name" class="form-control" required="required" t-att-value="form.get('name')"/>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="b_email">Email</label>
+                                            <input type="email" id="b_email" name="email" class="form-control" required="required" t-att-value="form.get('email')"/>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="b_phone">Phone</label>
+                                            <input type="text" id="b_phone" name="phone" class="form-control" t-att-value="form.get('phone')"/>
+                                        </div>
+                                    </div>
+                                </t>
+                                <div class="mt-2">
+                                    <label class="form-label" for="b_notes">Notes (optional)</label>
+                                    <textarea id="b_notes" name="notes" class="form-control" rows="2"><t t-out="form.get('notes')"/></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary mt-3">Send booking request</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Confirmation -->
+    <template id="vehicle_booked" name="Booking received">
+        <t t-call="website.layout">
+            <div id="wrap">
+                <div class="container py-5 text-center">
+                    <div class="display-3 text-success"><i class="fa fa-check-circle"/></div>
+                    <h1 class="mt-3">Thank you!</h1>
+                    <p class="lead">
+                        Your booking request <strong t-out="reservation.name"/> has been received.
+                        An agent will confirm it shortly.
+                    </p>
+                    <p>
+                        <strong t-out="reservation.vehicle_id.display_name"/><br/>
+                        <span t-field="reservation.start_datetime" t-options='{"widget": "date"}'/>
+                        &#8594;
+                        <span t-field="reservation.end_datetime" t-options='{"widget": "date"}'/><br/>
+                        Estimated total: <span t-field="reservation.total_amount"/>
+                    </p>
+                    <a href="/vehicles" class="btn btn-outline-primary">Back to vehicles</a>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
