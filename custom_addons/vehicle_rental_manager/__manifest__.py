@@ -14,6 +14,7 @@
         'data/sequence.xml',
         'views/fleet_vehicle_views.xml',
         'views/rental_reservation_views.xml',
+        'views/rental_reservation_n8n_views.xml',
         'views/rental_inspection_views.xml',
         'views/menus.xml',
         'views/rental_reporting_views.xml',
