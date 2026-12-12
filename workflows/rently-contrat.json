@@ -1,0 +1,606 @@
+{
+  "name": "Rently - Contrat de location",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rental-contract",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -32,
+        0
+      ],
+      "id": "cb80a7c0-570a-4c7e-bfd5-fe854aa7abda",
+      "name": "Webhook",
+      "webhookId": "9daecf1b-3741-4e6a-a9ef-0d189cb966e3"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "44077f11-84b9-4513-ac47-735253e57c2e",
+              "leftValue": true,
+              "rightValue": "false",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4d04ca76-5034-42de-91b0-056d7dffbd4d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ status: \"ok\", reference: $('Lire réservation').item.json.name, contrat: \"pdf joint à la réservation\" }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2128,
+        96
+      ],
+      "id": "b71d49dd-b145-4370-8af9-dd1ec3a5fa23",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"status\": \"unauthorized\"}",
+        "options": {
+          "responseCode": 401
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        448,
+        96
+      ],
+      "id": "5df98403-49b9-4530-b200-f4de7e706fa4",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/json/2/rental.reservation/read",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Odoo-Database",
+              "value": "rently_db"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"ids\": [ $json.body.reservation_id ], \"fields\": [\"name\", \"partner_id\", \"vehicle_id\", \"user_id\", \"start_datetime\", \"end_datetime\", \"state\", \"duration_days\", \"daily_rate\", \"total_amount\", \"currency_id\", \"notes\"] } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        448,
+        -96
+      ],
+      "id": "954981ac-4453-4442-9cda-6fba1b2f7be7",
+      "name": "Lire réservation",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "eTGDwB3BNpdEdl2D",
+          "name": "Odoo n8n Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/json/2/res.partner/read",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Odoo-Database",
+              "value": "rently_db"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "=json",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "jsonBody": "={{ { \"ids\": [ $json.partner_id[0] ], \"fields\": [\"name\", \"email\", \"phone\", \"lang\"] } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "93b7a876-1e5b-4437-94b1-5df33d1f2880",
+      "name": "Lire client",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "eTGDwB3BNpdEdl2D",
+          "name": "Odoo n8n Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Rédige le contrat de location pour la réservation suivante.\n\nRéférence : {{ $('Lire réservation').item.json.name }}\nClient : {{ $json.name }} - e-mail : {{ $json.email }} - téléphone : {{ $json.phone }}\nVéhicule : {{ $('Lire réservation').item.json.vehicle_id[1] }}\nDébut : {{ $('Lire réservation').item.json.start_datetime }}\nFin : {{ $('Lire réservation').item.json.end_datetime }}\nDurée : {{ $('Lire réservation').item.json.duration_days }} jour(s)\nTarif journalier : {{ $('Lire réservation').item.json.daily_rate }}\nMontant total : {{ $('Lire réservation').item.json.total_amount }} {{ $('Lire réservation').item.json.currency_id[1] }}\nAgent : {{ $('Lire réservation').item.json.user_id[1] }}\n\nCode langue du client : {{ $json.lang }}",
+        "options": {
+          "systemMessage": "Tu es l'assistant juridique de l'agence de location de véhicules Rently.\nLangue : si le code langue commence par \"ar\", rédige en arabe ; s'il commence par \"fr\", en français ; sinon en anglais.\nRédige un contrat de location clair comprenant : parties, véhicule, période, tarif et montant total, obligations du locataire (carburant, kilométrage, dommages, retard), assurance, restitution et état des lieux, signatures.\nUtilise UNIQUEMENT les données fournies : n'invente aucun montant, nom ni date.\nRéponds uniquement avec du HTML (balises h1, h2, p, ul, table), sans ```, sans <html>, <head> ni <body>.\nPour l'arabe, englobe tout le contenu dans <div dir=\"rtl\">."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "9d57f3c4-e2f3-456d-baa6-43b49efccfec",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        768,
+        112
+      ],
+      "id": "35a3e4d4-b8d2-4260-8865-dda89cb08150",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "EYFYt1nZu6FEQSHU",
+          "name": "Google Gemini(PaLM) Api account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "toText",
+        "sourceProperty": "html",
+        "options": {
+          "fileName": "index.html"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        1248,
+        -96
+      ],
+      "id": "f1df5022-c476-4c8f-a418-678ddab22249",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://gotenberg:3000/forms/chromium/convert/html",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "files",
+              "inputDataFieldName": "data"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "pdf"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1472,
+        96
+      ],
+      "id": "912294a6-ed4e-477c-b0cb-5ea42bab2791",
+      "name": "Générer PDF"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c6ae21db-3a0d-4334-bf1d-f260fd964881",
+              "name": "html",
+              "value": "=<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>body{font-family:Arial,sans-serif;font-size:12px;line-height:1.5;margin:30px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #999;padding:6px}</style></head><body>{{ $json.output }}</body></html>",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1152,
+        192
+      ],
+      "id": "4773e039-89f3-4e0c-bd2e-defe17922889",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "pdf",
+        "destinationKey": "pdf_b64",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1.2,
+      "position": [
+        1584,
+        -112
+      ],
+      "id": "dba3e44d-a5ab-4664-8d50-ef29ef0fa309",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/json/2/ir.attachment/create",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Odoo-Database",
+              "value": "rently_db"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "=json",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "jsonBody": "={{ { \"vals_list\": [ { \"name\": \"Contrat_\" + $('Lire réservation').item.json.name.replace(/\\//g, \"-\") + \".pdf\", \"type\": \"binary\", \"datas\": $json.pdf_b64, \"res_model\": \"rental.reservation\", \"res_id\": $('Lire réservation').item.json.id, \"mimetype\": \"application/pdf\" } ] } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1760,
+        112
+      ],
+      "id": "0d447506-9f0a-4c2c-bea8-603234630748",
+      "name": "Joindre PDF",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "eTGDwB3BNpdEdl2D",
+          "name": "Odoo n8n Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/json/2/rental.reservation/message_post",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Odoo-Database",
+              "value": "rently_db"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "=json",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "jsonBody": "={{ { \"ids\": [ $('Lire réservation').item.json.id ], \"body\": \"Contrat de location généré automatiquement par n8n et joint à la réservation.\", \"subtype_xmlid\": \"mail.mt_note\" } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1936,
+        -80
+      ],
+      "id": "cd88f016-3be8-45d0-a403-896d5260828a",
+      "name": "Message chatter",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "eTGDwB3BNpdEdl2D",
+          "name": "Odoo n8n Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "contrats@rently.local",
+        "toEmail": "=oueslatimalek199@gmail.com",
+        "subject": "=Votre contrat de location {{ $('Lire réservation').item.json.name }}",
+        "emailFormat": "=html",
+        "html": "={{ $('AI Agent').item.json.output }}",
+        "options": {
+          "fileAttachments": "pdf"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1632,
+        320
+      ],
+      "id": "12e5dd77-2af6-4ad5-94cf-fee47d1266e7",
+      "name": "Send an Email",
+      "webhookId": "70c1ad37-2317-4c69-a937-507f20e1dc38",
+      "credentials": {
+        "smtp": {
+          "id": "QDCyl1JgxrE6NCBw",
+          "name": "Mailpit local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/json/2/rental.reservation/write",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Odoo-Database",
+              "value": "rently_db"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "=json",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "jsonBody": "={{ { \"ids\": [ $('Lire réservation').item.json.id ], \"vals\": { \"contract_sent\": true } } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1856,
+        320
+      ],
+      "id": "7c0ac231-22df-49ce-b27e-d78376769995",
+      "name": "Marquer envoyé",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "eTGDwB3BNpdEdl2D",
+          "name": "Odoo n8n Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Lire réservation",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire réservation": {
+      "main": [
+        [
+          {
+            "node": "Lire client",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lire client": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Générer PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Générer PDF": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Joindre PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Joindre PDF": {
+      "main": [
+        [
+          {
+            "node": "Message chatter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message chatter": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send an Email": {
+      "main": [
+        [
+          {
+            "node": "Marquer envoyé",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "1a819b01-5b88-4d71-8fc3-680b8e51c887",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4fe7ac9bc17ddaae48700a9cf0bd5ea8bd9f9b4854518d211cedb56aad472f03"
+  },
+  "nodeGroups": [],
+  "id": "8DLtOBVqJd9UKpb9",
+  "tags": []
+}
