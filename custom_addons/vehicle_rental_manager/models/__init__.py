@@ -2,3 +2,4 @@
 from . import fleet_vehicle
 from . import rental_reservation
 from . import rental_inspection
+from . import rental_reservation_n8n

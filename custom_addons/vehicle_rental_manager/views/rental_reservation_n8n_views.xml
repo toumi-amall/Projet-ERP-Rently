@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Bouton d'intégration n8n, ajouté à la vue formulaire existante -->
+    <record id="rental_reservation_view_form_n8n" model="ir.ui.view">
+        <field name="name">rental.reservation.form.n8n</field>
+        <field name="model">rental.reservation</field>
+        <field name="inherit_id" ref="vehicle_rental_manager.rental_reservation_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_generate_contract" type="object"
+                        string="Generate contract" class="btn-secondary"
+                        invisible="state != 'confirmed'"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
