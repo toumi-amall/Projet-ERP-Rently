@@ -25,7 +25,7 @@ services:
       - ./config:/etc/odoo
       - ./custom_addons:/mnt/extra-addons
       - odoo19-web-data:/var/lib/odoo
-    command: --dev=all   # à retirer pour la démo finale
+    command: --dev=all # à retirer pour la démo finale
     restart: unless-stopped
 
   n8n:
@@ -41,6 +41,17 @@ services:
       - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
     volumes:
       - n8n-data:/home/node/.n8n
+    restart: unless-stopped
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    restart: unless-stopped
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "8025:8025"
+    environment:
+      - MP_SMTP_AUTH_ACCEPT_ANY=1
+      - MP_SMTP_AUTH_ALLOW_INSECURE=1
     restart: unless-stopped
 
 volumes:
