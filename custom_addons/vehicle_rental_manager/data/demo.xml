@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="demo_brand_renault" model="fleet.vehicle.brand"><field name="name">Renault</field></record>
+        <record id="demo_brand_peugeot" model="fleet.vehicle.brand"><field name="name">Peugeot</field></record>
+        <record id="demo_brand_volkswagen" model="fleet.vehicle.brand"><field name="name">Volkswagen</field></record>
+        <record id="demo_brand_kia" model="fleet.vehicle.brand"><field name="name">Kia</field></record>
+
+        <record id="demo_model_clio" model="fleet.vehicle.model"><field name="name">Clio</field><field name="brand_id" ref="demo_brand_renault"/></record>
+        <record id="demo_model_p208" model="fleet.vehicle.model"><field name="name">208</field><field name="brand_id" ref="demo_brand_peugeot"/></record>
+        <record id="demo_model_golf" model="fleet.vehicle.model"><field name="name">Golf</field><field name="brand_id" ref="demo_brand_volkswagen"/></record>
+        <record id="demo_model_sportage" model="fleet.vehicle.model"><field name="name">Sportage</field><field name="brand_id" ref="demo_brand_kia"/></record>
+
+        <record id="demo_vehicle_clio" model="fleet.vehicle">
+            <field name="model_id" ref="demo_model_clio"/>
+            <field name="license_plate">120 TUN 1001</field>
+            <field name="daily_rate">90</field>
+            <field name="rental_available" eval="True"/>
+        </record>
+        <record id="demo_vehicle_p208" model="fleet.vehicle">
+            <field name="model_id" ref="demo_model_p208"/>
+            <field name="license_plate">121 TUN 1002</field>
+            <field name="daily_rate">100</field>
+            <field name="rental_available" eval="True"/>
+        </record>
+        <record id="demo_vehicle_golf" model="fleet.vehicle">
+            <field name="model_id" ref="demo_model_golf"/>
+            <field name="license_plate">122 TUN 1003</field>
+            <field name="daily_rate">130</field>
+            <field name="rental_available" eval="True"/>
+        </record>
+        <record id="demo_vehicle_sportage" model="fleet.vehicle">
+            <field name="model_id" ref="demo_model_sportage"/>
+            <field name="license_plate">123 TUN 1004</field>
+            <field name="daily_rate">180</field>
+            <field name="rental_available" eval="True"/>
+        </record>
+
+        <record id="demo_customer_1" model="res.partner"><field name="name">Ahmed Ben Salah</field><field name="email">ahmed.demo@rently.tn</field><field name="phone">+216 20 000 001</field></record>
+        <record id="demo_customer_2" model="res.partner"><field name="name">Sarra Trabelsi</field><field name="email">sarra.demo@rently.tn</field><field name="phone">+216 20 000 002</field></record>
+        <record id="demo_customer_3" model="res.partner"><field name="name">Youssef Mansour</field><field name="email">youssef.demo@rently.tn</field><field name="phone">+216 20 000 003</field></record>
+
+        <!-- closed, late, in progress, confirmed, draft -->
+        <record id="demo_reservation_1" model="rental.reservation">
+            <field name="partner_id" ref="demo_customer_1"/>
+            <field name="vehicle_id" ref="demo_vehicle_clio"/>
+            <field name="start_datetime" eval="(DateTime.now() + timedelta(days=-20)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="end_datetime" eval="(DateTime.now() + timedelta(days=-17)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="state">closed</field>
+        </record>
+        <record id="demo_reservation_2" model="rental.reservation">
+            <field name="partner_id" ref="demo_customer_2"/>
+            <field name="vehicle_id" ref="demo_vehicle_clio"/>
+            <field name="start_datetime" eval="(DateTime.now() + timedelta(days=-4)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="end_datetime" eval="(DateTime.now() + timedelta(days=-1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="state">ongoing</field>
+        </record>
+        <record id="demo_reservation_3" model="rental.reservation">
+            <field name="partner_id" ref="demo_customer_3"/>
+            <field name="vehicle_id" ref="demo_vehicle_p208"/>
+            <field name="start_datetime" eval="(DateTime.now() + timedelta(days=-1)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="end_datetime" eval="(DateTime.now() + timedelta(days=2)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="state">ongoing</field>
+        </record>
+        <record id="demo_reservation_4" model="rental.reservation">
+            <field name="partner_id" ref="demo_customer_1"/>
+            <field name="vehicle_id" ref="demo_vehicle_golf"/>
+            <field name="start_datetime" eval="(DateTime.now() + timedelta(days=3)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="end_datetime" eval="(DateTime.now() + timedelta(days=6)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="state">confirmed</field>
+        </record>
+        <record id="demo_reservation_5" model="rental.reservation">
+            <field name="partner_id" ref="demo_customer_2"/>
+            <field name="vehicle_id" ref="demo_vehicle_sportage"/>
+            <field name="start_datetime" eval="(DateTime.now() + timedelta(days=10)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="end_datetime" eval="(DateTime.now() + timedelta(days=12)).strftime('%Y-%m-%d %H:%M:%S')"/>
+            <field name="state">draft</field>
+        </record>
+    </data>
+</odoo>
